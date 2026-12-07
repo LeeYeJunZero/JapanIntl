@@ -27,7 +27,9 @@ const AREA = Object.fromEntries(regions.map((g) => [g.slug, g.area]));
 const pages = [];
 function page(path, { title, desc, body, crumbs = [], jsonld }) {
   const r = '../'.repeat(path.split('/').filter(Boolean).length);
-  const nav = [['match/', '학교 매칭'], ['schools/', '학교 전체'], ['category/', '분류'], ['region/', '지역'], ['curriculum/', '커리큘럼'], ['tags/', '특징'], ['guides/', '가이드']];
+  const schoolNav = [['match/', '학교 매칭'], ['schools/', '학교 전체'], ['category/', '분류별 찾기'], ['region/', '지역별 찾기']];
+  const nav = [['curriculum/', '커리큘럼'], ['tags/', '특징'], ['guides/', '가이드']];
+  const navLink = ([h, t]) => `<a href="${r}${h}"${path.startsWith(h) ? ' aria-current="page"' : ''}>${t}</a>`;
   const crumb = crumbs.length ? `<nav class="crumbs" aria-label="현재 위치"><a href="${r}">홈</a>${crumbs.map(([h, t]) => h ? ` / <a href="${r}${h}">${esc(t)}</a>` : ` / <span>${esc(t)}</span>`).join('')}</nav>` : '';
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | ${BRAND}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE_URL}${path}">
@@ -39,7 +41,7 @@ function page(path, { title, desc, body, crumbs = [], jsonld }) {
 <link rel="stylesheet" href="${r}assets/site.css">${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
 <body><a class="skip" href="#main">본문 바로가기</a>
 <header class="top"><div class="wrap top-in"><a class="logo" href="${r}"><span class="seal">学</span><span>${BRAND}<small>국제학교 입학 대비 · IB·AP 과외</small></span></a>
-<nav class="nav" aria-label="주 메뉴">${nav.map(([h, t]) => `<a href="${r}${h}"${path.startsWith(h) ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="nav-cta" href="${r}contact/">과외 상담</a></nav></div></header>
+<nav class="nav" aria-label="주 메뉴"><details class="nav-group${schoolNav.some(([h]) => path.startsWith(h)) ? ' is-current' : ''}"><summary>학교 찾기</summary><div class="nav-sub">${schoolNav.map(navLink).join('')}</div></details>${nav.map(navLink).join('')}<a class="nav-cta" href="${r}contact/">과외 상담</a></nav></div></header>
 <main id="main" class="wrap">${crumb}${body}</main>
 <footer class="foot"><div class="wrap"><p><strong>${BRAND}</strong> · 일본 국제학교 ${schools.length}곳 · 커리큘럼 ${curricula.length}종 안내</p>
 <p class="muted">학교 기본 소개는 2026년 11월 조사 기준입니다. KIST·ASIJ에서 재확인한 항목은 상세 상단에 적용 학년도·공식 출처·확인일을 표시했습니다. 최신 모집 요강은 학교 공식 자료를 확인하세요.</p>

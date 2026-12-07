@@ -15,7 +15,15 @@ h1,h2,h3{font-family:var(--serif);line-height:1.3;letter-spacing:-.01em}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-weight:800;font-size:1.15rem}
 .logo small{display:block;font:500 .7rem var(--sans);color:var(--sub);letter-spacing:.08em}
 .seal{display:grid;place-items:center;width:38px;height:38px;background:var(--red);color:#fff;border-radius:6px;font-size:1.1rem;transform:rotate(-4deg)}
-.nav{display:flex;gap:2px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.nav{display:flex;align-items:center;flex-wrap:wrap;gap:2px;max-width:100%}
+.nav-group{position:relative}
+.nav-group summary{display:flex;align-items:center;gap:7px;padding:8px 11px;border-bottom:2px solid transparent;font-size:.92rem;white-space:nowrap;list-style:none;cursor:pointer}
+.nav-group summary::-webkit-details-marker{display:none}
+.nav-group summary::after{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-4px}
+.nav-group[open] summary::after{transform:rotate(225deg);margin-top:3px}
+.nav-group.is-current summary,.nav-group summary:hover{color:var(--red);border-bottom-color:var(--red)}
+.nav-sub{position:absolute;top:100%;left:0;min-width:190px;padding:8px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 20px #1d26221a;z-index:6}
+.nav .nav-sub a{display:block;padding:10px 12px}
 .nav a{padding:8px 11px;text-decoration:none;font-size:.92rem;white-space:nowrap;border-bottom:2px solid transparent}
 .nav a[aria-current]{border-color:var(--red);color:var(--red)}
 .nav .nav-cta{background:var(--ink);color:var(--paper);border-radius:999px;margin-left:6px}
