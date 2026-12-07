@@ -268,8 +268,10 @@ for (const g of guides) {
 page('contact/', { title: '입학 대비 · IB·AP 과외 상담', desc: '일본 국제학교 입학 영어·수학, 학업 영어, IB·AP 과목 과외 상담.', crumbs: [[null, '과외 상담']],
   body: head('과외 상담', '우리 아이에게 필요한 수업을 상담하세요', '입학 전 영어·수학 준비부터 재학 중 IB·AP 과목 학습까지. 학교가 정해지지 않았다면 현재 상황부터 알려 주세요.')
     + `<div class="contact"><a class="btn" href="tel:${PHONE.replace(/-/g, '')}">전화 ${PHONE}</a><a class="btn ghost" href="sms:${PHONE.replace(/-/g, '')}">바로 문자 문의</a></div>
-<form class="inquiry" data-inquiry data-phone="${PHONE.replace(/-/g, '')}"><h2>상담할 내용을 간단히 정리해 보세요</h2><p>아는 항목만 적어 주세요. 아래 버튼을 누르면 문자 앱에서 내용을 확인한 뒤 직접 전송할 수 있습니다.</p>
+<form class="inquiry" data-inquiry data-phone="${PHONE.replace(/-/g, '')}"><h2>상담할 내용을 간단히 정리해 보세요</h2><p>이름과 연락처를 남겨 주시면 확인 후 연락드립니다. 나머지는 아는 항목만 적어 주세요.</p>
 <div class="matcher">
+<label>학부모 이름<input name="name" maxlength="40" autocomplete="name" required></label>
+<label>연락처<input name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="010-0000-0000" required></label>
 <label>현재 학년<input name="current" maxlength="50" placeholder="예: 한국 초등학교 5학년"></label>
 <label>희망 학교<input name="school" maxlength="100" placeholder="미정이어도 괜찮습니다"></label>
 <label>희망 지원 학년<input name="grade" maxlength="50" placeholder="예: G6 / 배정 확인 필요"></label>
@@ -277,9 +279,11 @@ page('contact/', { title: '입학 대비 · IB·AP 과외 상담', desc: '일본
 <label>영어 학습 경험<select name="english"><option value="">상담하며 확인하고 싶어요</option><option>영어 교과 수업 경험 없음</option><option>회화 중심 학습</option><option>영어 교과 수업 경험 있음</option><option>국제학교 재학 중</option></select></label>
 <label>상담 주제<input name="goal" maxlength="150" placeholder="입학평가 영어·수학 / IB·AP 과목"></label>
 </div><label>어려운 과목·궁금한 점<textarea name="question" rows="3" maxlength="1000" placeholder="예: 영어 수학 문제를 읽고 풀이를 쓰는 것이 어려워요."></textarea></label>
-<label>문자 문의 내용<textarea data-draft rows="10" readonly></textarea></label>
-<div class="btns"><a class="btn" data-sms href="sms:${PHONE.replace(/-/g, '')}">이 내용으로 문자 문의</a><button class="btn ghost" type="button" data-copy>문의 내용 복사</button></div><p data-inquiry-status role="status"></p>
-<p class="muted">이 페이지는 입력 내용을 서버에 저장하지 않습니다. PC에서는 내용을 복사해 ${PHONE}로 보내 주세요. 과외 수업료·가능 과목·수업 방식과 일정은 상담에서 안내합니다.</p></form>
+<label>문의 내용 미리보기<textarea data-draft rows="10" readonly></textarea></label>
+<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<label class="agree"><span><input type="checkbox" name="agree" required> 상담 연락을 위한 이름·연락처 수집·이용에 동의합니다.</span></label>
+<div class="btns"><button class="btn" type="submit" data-send>상담 신청 보내기</button><a class="btn ghost" data-sms href="sms:${PHONE.replace(/-/g, '')}">이 내용으로 문자 문의</a><button class="btn ghost" type="button" data-copy>문의 내용 복사</button></div><p data-inquiry-status role="status"></p>
+<p class="muted">보낸 내용은 상담 접수용으로만 저장됩니다. 급하시면 ${PHONE}로 전화·문자 주세요. 과외 수업료·가능 과목·수업 방식과 일정은 상담에서 안내합니다.</p></form>
 <section class="prep-panel"><h2>상담은 이렇게 진행합니다</h2><p>현재 학습 경험과 목표 확인 → 영어·수학 또는 과목별 준비 방향 상담 → 수업 가능 여부·방식·비용 안내</p><p class="muted">학교 공식 입학처와 별개의 과외 상담 서비스입니다. 지원 자격·학년 배정·합격 여부는 각 학교가 결정합니다.</p></section>` });
 
 // 404 + sitemap (404 uses absolute base since GitHub Pages serves it at any depth)

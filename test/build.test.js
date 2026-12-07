@@ -73,6 +73,20 @@ test('inquiry preserves context safely and creates an editable SMS draft', async
   assert.ok(draft.value.includes('<script>')); // Textarea value, never HTML.
 });
 
+test('inquiry submit posts to the consult API', async () => {
+  const {runInNewContext} = await import('node:vm');
+  const fields = Object.fromEntries(['current','school','grade','intake','english','goal','question','name','phone','website','agree'].map(n=>[n,{value:'',maxLength:100}]));
+  Object.assign(fields.name,{value:'홍길동'}); fields.phone.value='010-1234-5678'; fields.agree.checked=true;
+  const status={}, btn={}, listeners={}, sent=[];
+  const form={elements:{namedItem:n=>fields[n]},dataset:{phone:'01022242123'},querySelector:q=>({'[data-draft]':{value:''},'[data-sms]':{},'[data-inquiry-status]':status,'[data-copy]':{addEventListener(){}},'[data-send]':btn}[q]),addEventListener:(e,fn)=>listeners[e]=fn};
+  runInNewContext(readFileSync(join(ROOT,'public/assets/inquiry.js'),'utf8'),{document:{querySelector:()=>form},location:{search:'',pathname:'/contact/'},navigator:{userAgent:''},URLSearchParams,fetch:async(url,o)=>{sent.push([url,JSON.parse(o.body)]);return {ok:true,json:async()=>({ok:true})};}});
+  await listeners.submit({preventDefault(){}});
+  assert.ok(sent[0][0].endsWith('/api/inquiry'));
+  assert.equal(sent[0][1].name,'홍길동');
+  assert.equal(sent[0][1].agree,true);
+  assert.ok(status.textContent.includes('접수'));
+});
+
 test('every school has researched details', async () => {
   const { details } = await import('../src/details.js');
   const { curriculumMore } = await import('../src/curriculum-more.js');

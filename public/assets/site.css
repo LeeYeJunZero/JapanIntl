@@ -200,3 +200,4 @@ dl.more dd{margin:0;font-size:.92rem}
 .matcher label{font-size:.875rem}.matcher select{font-size:1rem}.inquiry .matcher{grid-template-columns:repeat(2,minmax(0,1fr))}
 .btn{font-size:1rem;cursor:pointer}.src{font-size:.875rem}.kicker,.logo small{font-size:.875rem}
 @media(max-width:600px){.prep-panel,.admission-summary,.inquiry{padding:18px}.apply-facts>div{grid-template-columns:1fr;gap:5px}.inquiry .matcher{grid-template-columns:1fr}.hero{padding-top:38px}.prep-callout .btn{width:100%;text-align:center}}
+.inquiry label.agree{flex-direction:row;margin-bottom:14px}.inquiry .agree input{width:auto;margin-right:6px}
