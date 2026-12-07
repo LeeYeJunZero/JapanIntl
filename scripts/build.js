@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync, rmSync, readdirSync, copyFileSync, readFileSy
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { schools, categories, regions, curricula, tags } from '../src/data.js';
+import { admissions } from '../src/admissions.js';
 import { guides } from '../src/guides.js';
 import { details } from '../src/details.js';
 import { curriculumMore } from '../src/curriculum-more.js';
@@ -37,13 +38,13 @@ function page(path, { title, desc, body, crumbs = [], jsonld }) {
 <link rel="icon" href="${r}favicon.ico" sizes="48x48"><link rel="icon" href="${r}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${r}apple-touch-icon.png">
 <link rel="stylesheet" href="${r}assets/site.css">${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
 <body><a class="skip" href="#main">본문 바로가기</a>
-<header class="top"><div class="wrap top-in"><a class="logo" href="${r}"><span class="seal">学</span><span>${BRAND}<small>일본 국제학교 전문 안내</small></span></a>
-<nav class="nav" aria-label="주 메뉴">${nav.map(([h, t]) => `<a href="${r}${h}"${path.startsWith(h) ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="nav-cta" href="${r}contact/">상담</a></nav></div></header>
+<header class="top"><div class="wrap top-in"><a class="logo" href="${r}"><span class="seal">学</span><span>${BRAND}<small>국제학교 입학 대비 · IB·AP 과외</small></span></a>
+<nav class="nav" aria-label="주 메뉴">${nav.map(([h, t]) => `<a href="${r}${h}"${path.startsWith(h) ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="nav-cta" href="${r}contact/">과외 상담</a></nav></div></header>
 <main id="main" class="wrap">${crumb}${body}</main>
 <footer class="foot"><div class="wrap"><p><strong>${BRAND}</strong> · 일본 국제학교 ${schools.length}곳 · 커리큘럼 ${curricula.length}종 안내</p>
-<p class="muted">학교 공식 자료·학교 프로필·언론 보도·교육 정보 사이트를 종합해 2026년 11월 기준으로 정리했습니다. 학비와 모집 요강은 매년 갱신됩니다.</p>
+<p class="muted">학교 기본 소개는 2026년 11월 조사 기준입니다. KIST·ASIJ에서 재확인한 항목은 상세 상단에 적용 학년도·공식 출처·확인일을 표시했습니다. 최신 모집 요강은 학교 공식 자료를 확인하세요.</p>
 <p><a href="${r}contact/">입학·IB 학습 상담 ${PHONE}</a></p></div></footer>
-${body.includes('data-filter') ? `<script src="${r}assets/filter.js" defer></script>` : ''}${body.includes('data-match') ? `<script src="${r}assets/match.js" defer></script>` : ''}</body></html>`;
+${body.includes('data-inquiry') ? `<script src="${r}assets/inquiry.js" defer></script>` : ''}${body.includes('data-filter') ? `<script src="${r}assets/filter.js" defer></script>` : ''}${body.includes('data-match') ? `<script src="${r}assets/match.js" defer></script>` : ''}</body></html>`;
   pages.push(path);
   const file = join(OUT, path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
@@ -57,7 +58,7 @@ const grid = (r, list) => list.length ? `<div class="grid">${list.map((s) => car
 const head = (kicker, title, lead) => `<header class="hero-sm"><p class="kicker">${esc(kicker)}</p><h1>${esc(title)}</h1>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}</header>`;
 const count = (n) => `<span class="count">${n}</span>`;
 const indexList = (r, base, list, n) => `<ol class="index">${list.map((x) => `<li><a href="${r}${base}/${x.slug}/"><span>${esc(x.name)}</span>${count(n(x))}</a></li>`).join('')}</ol>`;
-const cta = (r) => `<aside class="cta"><div><h2>우리 아이에게 맞는 학교, 함께 고릅니다</h2><p>입학 평가 대비 영어·수학, IB MYP·DP 과목 학습까지 상담해 드립니다.</p></div><a class="btn" href="${r}contact/">무료 상담 신청</a></aside>`;
+const cta = (r) => `<aside class="cta"><div><h2>목표 학교에 맞춰, 지금 필요한 공부부터</h2><p>입학 대비 영어·수학부터 재학 중 IB·AP 과목 과외까지. 현재 학년과 학습 경험을 알려 주세요.</p></div><a class="btn" href="${r}contact/">과외 상담 문의</a></aside>`;
 const R = (path) => '../'.repeat(path.split('/').filter(Boolean).length);
 
 rmSync(OUT, { recursive: true, force: true });
@@ -70,11 +71,16 @@ for (const e of readdirSync(join(ROOT, 'public'), { recursive: true, withFileTyp
   const r = '';
   const featured = ['asij', 'kist', 'yis', 'bst', 'uwc-isak', 'harrow-appi'].map((s) => schools.find((x) => x.slug === s));
   page('', {
-    title: '일본 국제학교 전문 안내 — 학교·커리큘럼·지역별 비교', desc: `일본 국제학교 ${schools.length}곳을 IB·미국식·영국식·한국계 등 커리큘럼과 지역별로 분류해 비교합니다.`,
+    title: '일본 국제학교 입학 대비 영어·수학 과외 · IB·AP 학습 상담', desc: `아이의 학년·영어 수준·예산에 맞는 일본 국제학교를 살펴보고, 입학 평가 영어·수학과 IB·AP 과외를 상담하세요.`,
     body: `<section class="hero"><p class="kicker">Japan International Schools · ${schools.length} Schools</p>
-<h1>일본 국제학교,<br><em>커리큘럼</em>으로 고르세요.</h1>
-<p class="lead">IB · AP · A-Level · 한국계까지. 도쿄부터 오키나와까지 ${schools.length}개 학교를 6개 유형, ${regions.length}개 지역, ${curricula.length}개 커리큘럼으로 정리했습니다.</p>
-<div class="hero-act"><a class="btn" href="#finder">학교 찾기</a><a class="btn ghost" href="guides/how-to-choose/">고르는 법 7가지</a></div></section>
+<h1>일본 국제학교 입학,<br><em>우리 아이에게 필요한 준비</em>부터.</h1>
+<p class="lead">아이의 학년·영어 수준·예산에 맞는 학교를 찾고,<br>입학 평가 영어·수학부터 IB·AP 과목 과외까지 상담하세요.</p>
+<div class="hero-act"><a class="btn" href="contact/">입학 대비 과외 상담</a><a class="btn ghost" href="match/">우리 아이 조건으로 학교 찾기</a></div>
+<p class="muted">학교가 아직 정해지지 않아도 괜찮습니다. 현재 학년과 영어 학습 경험부터 알려 주세요.</p></section>
+<section class="prep-panel"><h2>어떤 준비가 필요한가요?</h2><div class="grid">
+<article><h3>입학을 준비한다면</h3><p>영어 지문 읽기·쓰기, 영어 수학 용어와 서술형 풀이, 학생 면담 준비를 상담합니다.</p><a href="contact/?goal=입학평가%20영어·수학">입학 대비 과외 문의</a></article>
+<article><h3>영어로 수업이 어렵다면</h3><p>회화 경험과 교과 학습 경험을 구분해 읽기·쓰기와 과목 이해에서 필요한 공부를 찾습니다.</p><a href="contact/?goal=학업영어">학업 영어 과외 문의</a></article>
+<article><h3>이미 재학 중이라면</h3><p>IB MYP·DP, AP, IGCSE·A-Level에서 현재 배우는 과목과 어려운 단원을 알려 주세요.</p><a href="contact/?goal=재학중%20과목학습">과목 과외 문의</a></article></div></section>
 <section><h2 class="sec"><span>01</span>유형별 분류</h2><div class="cats">${categories.map((c) => `<a class="cat" href="category/${c.slug}/"><span class="no">0${c.no}</span><strong>${esc(c.name)}</strong><span class="muted">${esc(c.lead.slice(0, 54))}…</span>${count(schools.filter((s) => s.cat === c.slug).length)}</a>`).join('')}</div></section>
 <section><h2 class="sec"><span>02</span>대표 학교</h2>${grid(r, featured)}</section>
 <section class="two"><div><h2 class="sec"><span>03</span>지역별</h2>${indexList(r, 'region', regions, (g) => schools.filter((s) => s.region === g.slug).length)}</div>
@@ -106,12 +112,31 @@ page('schools/', { title: `일본 국제학교 전체 목록 (${schools.length}�
 
 const moreList = (k) => (curriculumMore[k] || []).map(([h, p]) => `<div><dt>${esc(h)}</dt><dd>${esc(p)}</dd></div>`).join('');
 const row = (k, v) => v ? `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>` : '';
+function admissionSummary(s, r) {
+  const a = admissions[s.slug];
+  const d = details[s.slug];
+  const items = a?.items || [
+    ['지원 시기·마감', '학년별 최신 모집 일정과 잔여석은 공식 입학처 확인이 필요합니다.'],
+    ['지원 학년·영어 조건', '운영 학년은 지원 자격과 다릅니다. 생년월일 기준, 편입 제한과 영어 지원 가능 학년을 확인하세요.'],
+    ['평가·첫해 비용', '학년별 평가·면담 방식과 수업료 외 지원료·등록비·시설비를 확인한 후 준비 계획을 세우세요.'],
+    ['생활 조건', s.tags.includes('boarding') ? '기숙사 운영 학교입니다. 보호자·비자·방학 거주 조건은 별도 확인이 필요합니다.' : '기숙사, 보호자 거주 조건과 비자 지원 여부를 공식 입학처에 확인하세요.'],
+  ];
+  const links = a?.links || [['학교 공식 사이트', d.site]];
+  return `<section class="admission-summary" aria-labelledby="apply-${s.slug}"><p class="kicker">지원 조건과 준비</p><h2 id="apply-${s.slug}">지원 전에 확인하고, 필요한 공부를 정하세요</h2><p><strong>${esc(a?.year || '최신 모집 정보는 학교별 확인 필요')}</strong></p>
+<dl class="apply-facts">${items.map(([h,p])=>`<div><dt>${esc(h)}</dt><dd>${esc(p)}</dd></div>`).join('')}</dl>
+<div class="prep-callout"><h3>${esc(s.abbr)} 입학 대비, 어디부터 시작할까요?</h3><p>${esc(a?.preparation || '현재 학년과 영어 학습 경험을 바탕으로 영어·수학 과외 준비 방향을 상담합니다.')}</p><a class="btn" href="${r}contact/?school=${encodeURIComponent(s.ko)}&amp;goal=입학평가%20영어·수학">${esc(s.abbr)} 입학 대비 과외 문의</a></div>
+<p class="official-links">${links.filter(([,u])=>u).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p>
+${a ? `<p class="src">공식 자료 확인: ${a.checked} · 지원 자격과 선발은 학교가 결정합니다. 원문 모집요강을 함께 확인하세요.</p>` : '<p class="src">이 학교의 최신 모집요강 대조는 아직 완료되지 않았습니다.</p>'}
+${a?.gradeTable ? `<details><summary>생년월일별 지원 학년 보기</summary><div class="table-wrap"><table><thead><tr>${a.gradeTable[0].map(t=>`<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>${a.gradeTable.slice(1).map(row=>`<tr>${row.map(t=>`<td>${esc(t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}
+${a?.notes ? `<details><summary>평가·편입·비용 상세 확인</summary>${a.notes.map(([h,p])=>`<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}</details>` : ''}</section>`;
+}
+
 function schoolDetail(s, r, q) {
   const d = details[s.slug] || {};
   const pf = profiles[s.slug];
   const boarding = s.tags.includes('boarding');
   const ul = (list) => `<ul class="check">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-  return `<section><h2 class="sec">학교 기본 정보</h2><div class="table-wrap"><table class="info"><tbody>
+  return admissionSummary(s, r) + `<section><h2 class="sec">학교 기본 정보</h2><div class="table-wrap"><table class="info"><tbody>
 ${row('설립', d.founded)}${row('운영 학년', d.grades)}${row('규모', d.size)}${row('운영 과정', s.program)}${row('연간 학비', d.tuition)}${row('시험 성적', d.results)}
 ${d.site ? `<tr><th scope="row">공식 사이트</th><td><a href="${esc(d.site)}" rel="noopener" target="_blank">${esc(d.site.replace(/^https?:\/\//, '').replace(/\/$/, ''))} ↗</a></td></tr>` : ''}
 </tbody></table></div></section>
@@ -135,7 +160,7 @@ ${d.levels ? `<section><h2 class="sec">이 학교만의 운영 포인트</h2><ol
     '연간 총비용 (수업료 + 일회성 비용 + 버스·급식·기숙사)',
   ])}
 <p class="btns">${d.site ? `<a class="btn" href="${esc(d.site)}" rel="noopener" target="_blank">공식 사이트 ↗</a>` : ''}<a class="btn ghost" href="https://www.google.com/search?q=${q}" rel="noopener" target="_blank">입학 정보 검색 ↗</a></p>
-${d.sources ? `<p class="src">출처: ${d.sources.map((u, i) => `<a href="${esc(u)}" rel="noopener" target="_blank">[${i + 1}]</a>`).join(' ')} · 2026년 11월 조사 기준, 학비·요강은 매년 바뀝니다.</p>` : ''}</section>`;
+${d.sources ? `<p class="src">출처: ${d.sources.map((u, i) => `<a href="${esc(u)}" rel="noopener" target="_blank">[${i + 1}]</a>`).join(' ')} · 기본 소개는 2026년 11월 조사 기준${admissions[s.slug] ? ', 입학·비용 재확인 항목과 확인일은 상단 참조' : ''}.</p>` : ''}</section>`;
 }
 
 // School detail pages
@@ -209,7 +234,7 @@ for (const g of guides) {
   const path = `guides/${g.slug}/`, r = R(path);
   const table = g.table ? `<div class="table-wrap"><table><thead><tr>${g.table[0].map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${g.table.slice(1).map((row) => `<tr>${row.map((v, i) => i ? `<td>${esc(v)}</td>` : `<th scope="row">${esc(v)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   page(path, { title: g.title, desc: g.lead, crumbs: [['guides/', '가이드'], [null, g.title]],
-    body: head('Guide', g.title, g.lead) + table + `<div class="prose">${g.sections.map(([h, p]) => `<h2 class="sec">${esc(h)}</h2><p>${esc(p)}</p>`).join('')}</div>`
+    body: head('Guide', g.title, g.lead) + `<aside class="prep-callout"><h2>읽은 내용을 우리 아이의 준비로 연결하세요</h2><p>희망 학교·학년과 영어 학습 경험을 알려 주시면 입학 대비 영어·수학 또는 재학 중 과목 과외를 상담합니다.</p><a class="btn" href="${r}contact/?goal=${encodeURIComponent(g.title)}">이 가이드 관련 과외 상담</a></aside>` + table + `<div class="prose">${g.sections.map(([h, p]) => `<h2 class="sec">${esc(h)}</h2><p>${esc(p)}</p>`).join('')}</div>`
       + `<section><h2 class="sec">다른 가이드</h2><div class="guides">${guides.filter((x) => x !== g).map((x) => `<a class="guide" href="${r}guides/${x.slug}/"><strong>${esc(x.title)}</strong></a>`).join('')}</div></section>` + cta(r) });
 }
 
@@ -217,11 +242,13 @@ for (const g of guides) {
 {
   const data = schools.map((s) => ({ slug: s.slug, ko: s.ko, en: s.en, region: s.region, regionName: REG[s.region].name, area: AREA[s.region], program: s.program, curr: s.curr, tags: s.tags, fee: profiles[s.slug].fee, g: profiles[s.slug].g, langs: profiles[s.slug].langs, boarding: !!profiles[s.slug].boarding || s.tags.includes('boarding') }));
   const opt = (pairs) => pairs.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
-  const grades = [[-2, '유아 (만 3~4세)'], [0, '유치 K (만 5세)'], ...Array.from({ length: 12 }, (_, i) => [i + 1, `G${i + 1} (한국 ${i < 6 ? `초${i + 1}` : i < 9 ? `중${i - 5}` : `고${i - 8}`} 상당)`])];
+  const grades = [[-2, '유아 (만 3~4세)'], [0, '유치 K (만 5세)'], ...Array.from({ length: 12 }, (_, i) => [i + 1, `G${i + 1}`])];
   page('match/', { title: '우리 아이에게 맞는 일본 국제학교 매칭', desc: '학년·커리큘럼·지역·학비·기숙사·언어 조건으로 일본 국제학교 45곳의 일치율을 계산합니다.', crumbs: [[null, '학교 매칭']],
-    body: head('School Match', '우리 아이 맞춤 학교 매칭', '조건을 고르면 45개 학교의 일치율을 계산해 높은 순으로 보여줍니다. 조건을 바꾸면 바로 다시 계산됩니다.')
+    body: head('School Match', '우리 아이 맞춤 학교 매칭', '학년·지역·예산으로 후보를 좁히고, 영어 학습 경험과 희망 시기를 과외 상담에 연결하세요. 조건 일치율은 입학 가능성이나 합격 확률이 아닙니다.')
       + `<form class="matcher" data-match onsubmit="return false">
-<label>자녀 입학 학년<select name="grade"><option value="">상관없음</option>${opt(grades)}</select></label>
+<label>희망 학년 (배정은 학교 확인)<select name="grade"><option value="">상관없음</option>${opt(grades)}</select></label>
+<label>영어로 수업을 들은 경험<select name="english"><option value="">선택 전</option><option>영어 교과 수업 경험 없음</option><option>회화 중심 학습</option><option>영어 교과 수업 경험 있음</option><option>국제학교 재학 중</option></select></label>
+<label>입학 희망 시기<select name="intake"><option value="">미정</option><option>2027년 8~9월</option><option>2027년 중도 편입</option><option>2028년 이후</option></select></label>
 <label>원하는 고등 과정<select name="track"><option value="">상관없음</option>${opt([['ib-dp', 'IB DP'], ['ap', '미국식 + AP'], ['a-level', '영국식 A-Level'], ['korean', '한국 교육과정 (한국 대학)'], ['japanese', '일본 1조교 (일본 학력)'], ['french-bac', '프랑스 바칼로레아'], ['cbse', '인도 CBSE']])}</select></label>
 <label>지역<select name="region"><option value="">상관없음</option>${opt(regions.map((g) => [g.slug, `${g.name} (${g.area})`]))}</select></label>
 <label>연간 수업료 상한<select name="budget"><option value="">상관없음</option>${opt([[60, '60만 엔 이하'], [150, '150만 엔 이하'], [200, '200만 엔 이하'], [250, '250만 엔 이하'], [300, '300만 엔 이하'], [400, '400만 엔 이하']])}</select></label>
@@ -230,15 +257,28 @@ for (const g of guides) {
 <label>자녀 성별<select name="sex"><option value="">상관없음</option><option value="m">남학생</option><option value="f">여학생</option></select></label>
 <label>중요한 점<select name="pref"><option value="">없음</option>${opt([['eal', '영어 지원(EAL) 강함'], ['korean', '한국 학생 친화'], ['small', '소규모 학급'], ['affordable', '학비 합리적'], ['historic', '전통 명문'], ['religious', '종교 교육 OK']])}</select></label>
 </form>
+<aside class="prep-callout"><h2>후보 학교, 준비는 어떻게 할까요?</h2><p data-prep-note>영어 경험과 입학 시기를 골라 상담에 함께 전달하세요. 학년·영어 조건·첫해 비용은 학교 상세에서 확인할 수 있습니다.</p><a class="btn" data-match-inquiry href="../contact/">이 조건으로 과외 상담</a></aside>
 <p class="muted" aria-live="polite" data-summary></p><div class="matches big" data-results></div>
 <script type="application/json" id="match-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` });
 }
 
 // Contact
-page('contact/', { title: '입학·학습 상담', desc: '일본 국제학교 선택, 입학 평가 대비, IB·AP 학습 상담.', crumbs: [[null, '상담']],
-  body: head('Contact', '입학·학습 상담', '학교 선택부터 입학 평가 대비, 재학 중 IB·AP 과목 학습까지 상담해 드립니다.')
-    + `<div class="contact"><a class="btn" href="tel:${PHONE.replace(/-/g, '')}">전화 ${PHONE}</a><a class="btn ghost" href="sms:${PHONE.replace(/-/g, '')}">문자 보내기</a></div>
-<ul class="check"><li>희망 학교·학년과 현재 영어 수준을 알려 주시면 상담이 빨라집니다.</li><li>입학 평가(영어 에세이·수학) 대비</li><li>IB MYP·DP, AP, IGCSE·A-Level 과목 학습</li><li>귀국·재외국민 특별전형 고려한 학교 선택</li></ul>` });
+page('contact/', { title: '입학 대비 · IB·AP 과외 상담', desc: '일본 국제학교 입학 영어·수학, 학업 영어, IB·AP 과목 과외 상담.', crumbs: [[null, '과외 상담']],
+  body: head('과외 상담', '우리 아이에게 필요한 수업을 상담하세요', '입학 전 영어·수학 준비부터 재학 중 IB·AP 과목 학습까지. 학교가 정해지지 않았다면 현재 상황부터 알려 주세요.')
+    + `<div class="contact"><a class="btn" href="tel:${PHONE.replace(/-/g, '')}">전화 ${PHONE}</a><a class="btn ghost" href="sms:${PHONE.replace(/-/g, '')}">바로 문자 문의</a></div>
+<form class="inquiry" data-inquiry data-phone="${PHONE.replace(/-/g, '')}"><h2>상담할 내용을 간단히 정리해 보세요</h2><p>아는 항목만 적어 주세요. 아래 버튼을 누르면 문자 앱에서 내용을 확인한 뒤 직접 전송할 수 있습니다.</p>
+<div class="matcher">
+<label>현재 학년<input name="current" maxlength="50" placeholder="예: 한국 초등학교 5학년"></label>
+<label>희망 학교<input name="school" maxlength="100" placeholder="미정이어도 괜찮습니다"></label>
+<label>희망 지원 학년<input name="grade" maxlength="50" placeholder="예: G6 / 배정 확인 필요"></label>
+<label>입학 희망 시기<input name="intake" maxlength="60" placeholder="예: 2027년 8월"></label>
+<label>영어 학습 경험<select name="english"><option value="">상담하며 확인하고 싶어요</option><option>영어 교과 수업 경험 없음</option><option>회화 중심 학습</option><option>영어 교과 수업 경험 있음</option><option>국제학교 재학 중</option></select></label>
+<label>상담 주제<input name="goal" maxlength="150" placeholder="입학평가 영어·수학 / IB·AP 과목"></label>
+</div><label>어려운 과목·궁금한 점<textarea name="question" rows="3" maxlength="1000" placeholder="예: 영어 수학 문제를 읽고 풀이를 쓰는 것이 어려워요."></textarea></label>
+<label>문자 문의 내용<textarea data-draft rows="10" readonly></textarea></label>
+<div class="btns"><a class="btn" data-sms href="sms:${PHONE.replace(/-/g, '')}">이 내용으로 문자 문의</a><button class="btn ghost" type="button" data-copy>문의 내용 복사</button></div><p data-inquiry-status role="status"></p>
+<p class="muted">이 페이지는 입력 내용을 서버에 저장하지 않습니다. PC에서는 내용을 복사해 ${PHONE}로 보내 주세요. 과외 수업료·가능 과목·수업 방식과 일정은 상담에서 안내합니다.</p></form>
+<section class="prep-panel"><h2>상담은 이렇게 진행합니다</h2><p>현재 학습 경험과 목표 확인 → 영어·수학 또는 과목별 준비 방향 상담 → 수업 가능 여부·방식·비용 안내</p><p class="muted">학교 공식 입학처와 별개의 과외 상담 서비스입니다. 지원 자격·학년 배정·합격 여부는 각 학교가 결정합니다.</p></section>` });
 
 // 404 + sitemap (404 uses absolute base since GitHub Pages serves it at any depth)
 writeFileSync(join(OUT, '404.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지 없음 | ${BRAND}</title><link rel="icon" href="${SITE_URL}favicon.ico" sizes="48x48"><link rel="icon" href="${SITE_URL}favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${SITE_URL}assets/site.css"></head><body><main class="wrap">${head('404', '페이지를 찾을 수 없습니다', null)}<p><a class="btn" href="${SITE_URL}">홈으로</a> <a class="btn ghost" href="${SITE_URL}schools/">학교 전체 보기</a></p></main></body></html>`);

@@ -95,7 +95,7 @@ export const tags = [
 
 // [slug, 한글명, 영문명, 약칭, 지역slug, 소재지 상세, 분류slug, 과정 표기, 커리큘럼[], 핵심 특징, 태그[]]
 const rows = [
-  ['kist', 'K 인터내셔널 스쿨 도쿄', 'K. International School Tokyo', 'KIST', 'tokyo', '고토구', 'ib-continuum', 'PYP · MYP · DP', ['ib-pyp', 'ib-myp', 'ib-dp'], '일본 내 IB 평균 점수 최상위권, 아카데믹 강세', []],
+  ['kist', 'K 인터내셔널 스쿨 도쿄', 'K. International School Tokyo', 'KIST', 'tokyo', '고토구', 'hybrid', 'PYP · LSP · IGCSE · DP', ['ib-pyp', 'igcse', 'ib-dp'], '일본 내 IB 평균 점수 최상위권, 아카데믹 강세', []],
   ['yis', '요코하마 국제학교', 'Yokohama International School', 'YIS', 'kanagawa', '요코하마', 'ib-continuum', 'PYP · MYP · DP', ['ib-pyp', 'ib-myp', 'ib-dp'], '1924년 설립 명문, 탐구 중심 교육 강점', ['historic']],
   ['seisen', '세이센 국제학교', 'Seisen International School', 'Seisen', 'tokyo', '세타가야', 'ib-continuum', 'PYP · MYP · DP', ['ib-pyp', 'ib-myp', 'ib-dp'], '명문 여학교 (유치부는 남녀공학)', ['girls']],
   ['aoba-japan', '아오바 재팬 국제학교', 'Aoba-Japan International School', 'A-JIS', 'tokyo', '메구로/네리마', 'ib-continuum', 'PYP · MYP · DP', ['ib-pyp', 'ib-myp', 'ib-dp'], 'EAL(영어보충) 지원 체계 우수', ['eal']],
@@ -124,7 +124,7 @@ const rows = [
   ['saint-maur', '생 모르 국제학교', 'Saint Maur International School', 'SMIS', 'kanagawa', '요코하마', 'hybrid', '미국·영국식(IGCSE) → IB DP / AP', ['american', 'british', 'igcse', 'ib-dp', 'ap'], '1872년 설립 아시아 최고(最古) 국제학교, IB·AP 병행', ['historic']],
   ['sacred-heart', '성심 국제학교', 'International School of the Sacred Heart', 'ISSH', 'tokyo', '시부야', 'hybrid', '미국식 → IB DP / AP', ['american', 'ib-dp', 'ap'], '전통 가톨릭 여학교, IB·AP 선택 가능', ['girls', 'religious']],
 
-  ['asij', '아메리칸 스쿨 인 재팬', 'The American School in Japan', 'ASIJ', 'tokyo', '초후/롯폰기', 'american-ap', '미국식 + AP (20여 개 과목)', ['american', 'ap'], '일본 최대·최고 명문, 미국 명문대 진학률 최상', []],
+  ['asij', '아메리칸 스쿨 인 재팬', 'The American School in Japan', 'ASIJ', 'tokyo', '초후/롯폰기', 'american-ap', '미국식 + AP (20여 개 과목)', ['american', 'ap'], '미국식 교육과정·AP 운영, 초후·롯폰기 캠퍼스', []],
   ['caj', '크리스천 아카데미 인 재팬', 'Christian Academy in Japan', 'CAJ', 'tokyo', '히가시쿠루메', 'american-ap', '미국식 + AP', ['american', 'ap'], 'WASC·ACSI 인증 기독교 학교', ['wasc', 'religious']],
   ['marist', '마리스트 브라더스 국제학교', 'Marist Brothers International School', 'MBIS', 'hyogo', '고베', 'american-ap', '미국식 + AP', ['american', 'ap'], 'WASC 인증, 한국·아시아 학생 적응 용이', ['wasc', 'korean']],
   ['kiu-academy', 'KIU 아카데미', 'Kyoto International University Academy', 'KIUA', 'kyoto', '교타나베', 'american-ap', '미국식 + AP + 일본어', ['american', 'ap'], 'WASC·ACSI 인증, 한·미·일 다국적', ['wasc', 'religious']],

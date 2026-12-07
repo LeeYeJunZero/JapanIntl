@@ -32,10 +32,45 @@ test('every internal link resolves', () => {
   for (const f of htmls) {
     for (const [, href] of readFileSync(f, 'utf8').matchAll(/(?:href|src)="([^"#:]*)"/g)) {
       if (!href) continue;
-      const target = resolve(dirname(f), href);
-      assert.ok(existsSync(href.endsWith('/') ? join(target, 'index.html') : target), `${f} -> ${href}`);
+      const path = href.split(/[?#]/)[0];
+      const target = resolve(dirname(f), path);
+      assert.ok(existsSync(path.endsWith('/') ? join(target, 'index.html') : target), `${f} -> ${href}`);
     }
   }
+});
+
+test('admissions and tutoring paths stay accurate', () => {
+  const html = (p) => readFileSync(join(DIST, p, 'index.html'), 'utf8');
+  const kist = html('schools/kist');
+  assert.ok(kist.indexOf('지원 전에 확인하고') < kist.indexOf('학교 기본 정보'));
+  assert.ok(kist.includes('2027년 1월 15일 17:00'));
+  assert.ok(kist.includes('G8 이상은 영어 지원이 필요하다고 판단되면'));
+  assert.ok(kist.includes('G12') && kist.includes('LSP'));
+  assert.ok(!schools.find(s=>s.slug==='kist').curr.includes('ib-myp'));
+  assert.ok(!kist.includes('IB 전 과정 (PYP·MYP·DP)'));
+  assert.ok(html('schools/asij').includes('582.4만 엔'));
+  assert.ok(!html('').includes('미국 명문대 진학률 최상'));
+  assert.ok(html('match').includes('합격 확률이 아닙니다'));
+  assert.ok(html('contact').includes('data-draft'));
+});
+
+test('inquiry preserves context safely and creates an editable SMS draft', async () => {
+  const {runInNewContext} = await import('node:vm');
+  const fields = Object.fromEntries(['current','school','grade','intake','english','goal','question'].map(name=>[name,{value:'',maxLength:100}]));
+  const draft={value:''}, sms={}, status={}, listeners={};
+  const copy={addEventListener:(_,fn)=>listeners.copy=fn};
+  const form={elements:{namedItem:n=>fields[n]},dataset:{phone:'01022242123'},querySelector:q=>({'[data-draft]':draft,'[data-sms]':sms,'[data-inquiry-status]':status,'[data-copy]':copy}[q]),addEventListener:(event,fn)=>listeners[event]=fn};
+  let copied='';
+  runInNewContext(readFileSync(join(ROOT,'public/assets/inquiry.js'),'utf8'),{document:{querySelector:()=>form},location:{search:'?school=KIST&grade=G8&english='+encodeURIComponent('회화 중심 학습')},navigator:{userAgent:'iPhone',clipboard:{writeText:async text=>{copied=text;}}},URLSearchParams});
+  assert.equal(fields.school.value,'KIST');
+  assert.ok(draft.value.includes('희망 지원 학년: G8'));
+  assert.ok(sms.href.startsWith('sms:01022242123&body='));
+  assert.ok(decodeURIComponent(sms.href).includes('회화 중심 학습'));
+  await listeners.copy();
+  assert.equal(copied,draft.value);
+  fields.school.value='<script>alert(1)</script>';
+  listeners.input();
+  assert.ok(draft.value.includes('<script>')); // Textarea value, never HTML.
 });
 
 test('every school has researched details', async () => {

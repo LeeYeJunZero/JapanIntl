@@ -177,3 +177,18 @@ dl.more dd{margin:0;font-size:.92rem}
 .matcher label{display:flex;flex-direction:column;font-size:.78rem;font-weight:700;color:var(--sub)}
 .matcher select{margin-top:4px;font:inherit;font-size:.92rem;padding:9px 8px;border:1px solid var(--ink);border-radius:3px;background:#fff;color:var(--ink);min-width:0}
 @media (max-width:760px){.matcher{grid-template-columns:1fr 1fr}.matches{grid-template-columns:1fr}}
+.prep-panel,.admission-summary,.inquiry{padding:28px;margin:28px 0;background:var(--card);border:1px solid var(--line)}
+.prep-panel h2,.admission-summary h2,.inquiry h2{margin-top:0}
+.prep-panel article{padding:10px 0}.prep-panel h3{font-size:1.15rem}
+.prep-callout{padding:22px;margin:22px 0;background:#e3ecdf;border-left:4px solid var(--moss)}
+.prep-callout h2,.prep-callout h3{margin:0 0 10px}.prep-callout p{margin:10px 0 16px}
+.apply-facts{margin:20px 0}.apply-facts>div{display:grid;grid-template-columns:minmax(130px,1fr) 4fr;gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.apply-facts dt{font-weight:700}.apply-facts dd{margin:0}
+.official-links{line-height:2}.admission-summary details{padding:14px 0;border-top:1px solid var(--line)}
+.admission-summary summary{cursor:pointer;font-weight:700}
+.inquiry label{display:flex;flex-direction:column;gap:6px;font-size:1rem}
+.inquiry input,.inquiry textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--sub);padding:10px;min-width:0;width:100%;border-radius:3px}
+.inquiry textarea{margin-bottom:16px;resize:vertical}.inquiry textarea[readonly]{background:#f1f4f0}
+.matcher label{font-size:.875rem}.matcher select{font-size:1rem}.inquiry .matcher{grid-template-columns:repeat(2,minmax(0,1fr))}
+.btn{font-size:1rem;cursor:pointer}.src{font-size:.875rem}.kicker,.logo small{font-size:.875rem}
+@media(max-width:600px){.prep-panel,.admission-summary,.inquiry{padding:18px}.apply-facts>div{grid-template-columns:1fr;gap:5px}.inquiry .matcher{grid-template-columns:1fr}.hero{padding-top:38px}.prep-callout .btn{width:100%;text-align:center}}
