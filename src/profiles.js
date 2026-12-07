@@ -3,7 +3,7 @@ import { st, pyp, myp, dp, usElem, usMid, usHigh, ukPrim, ukKs3, igcse, alevel, 
 
 export const profiles = {
   // ── IB 일관교 ──
-  kist: { fee: [293, 310], g: [-1, 12], langs: ['영어', '일본어'],
+  kist: { fee: [293, 310], g: [-2, 12], langs: ['영어', '일본어'],
     vision: '모든 학습자가 학업에서의 탁월함, 타인을 향한 배려, 더 평화로운 세상을 만들려는 의지를 보이도록 한다 (KIST 지도 이념). 일본 내 IB 성적 최상위권 학교.',
     stages: [pyp('K~G5', '일본어(수준별)'),
       st('중등부', 'G6~G10', '자체 LSP(G6~G8) + Edexcel IGCSE(G9~G10)', ['영어', '수학', '과학', '개인과 사회', '일본어(수준별)', '예술', '체육', '디자인'], 'G6~G8은 자체 LSP 과정에 MYP 요소를 일부 적용합니다. G9~G10은 Pearson Edexcel IGCSE 시험 과목으로 학업 깊이를 끌어올립니다. G8 이상 지원자는 영어 지원이 필요하다고 판단되면 입학할 수 없습니다.', 'DP 진입 전 핵심 과목(수학·과학·영어)의 외부 시험 수준 실력.'),
