@@ -13,7 +13,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CFG = JSON.parse(readFileSync(join(ROOT, 'site.config.json'), 'utf8'));
 const BRAND = '재팬 인터스쿨';
 const SITE_URL = CFG.customDomain ? `https://${CFG.customDomain}/` : 'https://leeyejunzero.github.io/JapanIntl/';
-const PHONE = '010-2224-2123';
 const V = CFG.verification || {};
 const VERIFY = [['google-site-verification', V.google], ['naver-site-verification', V.naver], ['msvalidate.01', V.bing]]
   .filter(([, c]) => c).map(([n, c]) => `<meta name="${n}" content="${String(c).replace(/[^\w-]/g, '')}">`).join('');
@@ -39,13 +38,13 @@ function page(path, { title, desc, body, crumbs = [], jsonld }) {
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="${r}favicon.ico" sizes="48x48"><link rel="icon" href="${r}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${r}apple-touch-icon.png">
 <link rel="stylesheet" href="${r}assets/site.css">${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
-<body><div class="mock-banner" role="note">이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다.</div><a class="skip" href="#main">본문 바로가기</a>
+<body><div class="mock-banner" role="note"><span class="mock-badge">PORTFOLIO</span><span>해당 사이트는 운영하지 않습니다. 해당 사이트는 목업 및 개인 포트폴리오 입니다. 상담 진행은 하지 않으며 수집되는 개인정보는 없습니다.</span></div><a class="skip" href="#main">본문 바로가기</a>
 <header class="top"><div class="wrap top-in"><a class="logo" href="${r}"><span class="seal">学</span><span>${BRAND}<small>국제학교 입학 대비 · IB·AP 과외</small></span></a>
 <nav class="nav" aria-label="주 메뉴"><details class="nav-group${schoolNav.some(([h]) => path.startsWith(h)) ? ' is-current' : ''}"><summary>학교 찾기</summary><div class="nav-sub">${schoolNav.map(navLink).join('')}</div></details>${nav.map(navLink).join('')}<a class="nav-cta" href="${r}contact/">과외 상담</a></nav></div></header>
 <main id="main" class="wrap">${crumb}${body}</main>
 <footer class="foot"><div class="wrap"><p><strong>${BRAND}</strong> · 일본 국제학교 ${schools.length}곳 · 커리큘럼 ${curricula.length}종 안내</p>
 <p class="muted">학교 기본 소개는 2026년 11월 조사 기준입니다. KIST·ASIJ에서 재확인한 항목은 상세 상단에 적용 학년도·공식 출처·확인일을 표시했습니다. 최신 모집 요강은 학교 공식 자료를 확인하세요.</p>
-<p><a href="${r}contact/">입학·IB 학습 상담 ${PHONE}</a></p></div></footer>
+<p><a href="${r}contact/">입학·IB 학습 상담 안내</a></p></div></footer>
 ${body.includes('data-filter') ? `<script src="${r}assets/filter.js" defer></script>` : ''}${body.includes('data-match') ? `<script src="${r}assets/match.js" defer></script>` : ''}</body></html>`;
   pages.push(path);
   const file = join(OUT, path, 'index.html');
@@ -267,12 +266,12 @@ for (const g of guides) {
 // Contact
 page('contact/', { title: '입학 대비 · IB·AP 과외 상담', desc: '일본 국제학교 입학 영어·수학, 학업 영어, IB·AP 과목 과외 상담.', crumbs: [[null, '과외 상담']],
   body: head('과외 상담', '우리 아이에게 필요한 수업을 상담하세요', '입학 전 영어·수학 준비부터 재학 중 IB·AP 과목 학습까지. 학교가 정해지지 않았다면 현재 상황부터 알려 주세요.')
-    + `<div class="contact"><a class="btn" href="tel:${PHONE.replace(/-/g, '')}">전화 ${PHONE}</a><a class="btn ghost" href="sms:${PHONE.replace(/-/g, '')}">바로 문자 문의</a></div>
-<section class="prep-panel mock-note"><h2>온라인 상담 신청 기능은 운영하지 않습니다</h2><p>이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다. 이름·연락처 등 개인정보는 수집하지 않습니다.</p></section>
+    + `
+<section class="prep-panel mock-note"><h2>온라인 상담 신청 기능은 운영하지 않습니다</h2><p>해당 사이트는 운영하지 않습니다. 해당 사이트는 목업 및 개인 포트폴리오 입니다. 상담 진행은 하지 않으며 수집되는 개인정보는 없습니다.</p></section>
 <section class="prep-panel"><h2>상담은 이렇게 진행합니다</h2><p>현재 학습 경험과 목표 확인 → 영어·수학 또는 과목별 준비 방향 상담 → 수업 가능 여부·방식·비용 안내</p><p class="muted">학교 공식 입학처와 별개의 과외 상담 서비스입니다. 지원 자격·학년 배정·합격 여부는 각 학교가 결정합니다.</p></section>` });
 
 // 404 + sitemap (404 uses absolute base since GitHub Pages serves it at any depth)
-writeFileSync(join(OUT, '404.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지 없음 | ${BRAND}</title><link rel="icon" href="${SITE_URL}favicon.ico" sizes="48x48"><link rel="icon" href="${SITE_URL}favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${SITE_URL}assets/site.css"></head><body><div class="mock-banner" role="note">이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다.</div><main class="wrap">${head('404', '페이지를 찾을 수 없습니다', null)}<p><a class="btn" href="${SITE_URL}">홈으로</a> <a class="btn ghost" href="${SITE_URL}schools/">학교 전체 보기</a></p></main></body></html>`);
+writeFileSync(join(OUT, '404.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지 없음 | ${BRAND}</title><link rel="icon" href="${SITE_URL}favicon.ico" sizes="48x48"><link rel="icon" href="${SITE_URL}favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${SITE_URL}assets/site.css"></head><body><div class="mock-banner" role="note"><span class="mock-badge">PORTFOLIO</span><span>해당 사이트는 운영하지 않습니다. 해당 사이트는 목업 및 개인 포트폴리오 입니다. 상담 진행은 하지 않으며 수집되는 개인정보는 없습니다.</span></div><main class="wrap">${head('404', '페이지를 찾을 수 없습니다', null)}<p><a class="btn" href="${SITE_URL}">홈으로</a> <a class="btn ghost" href="${SITE_URL}schools/">학교 전체 보기</a></p></main></body></html>`);
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${SITE_URL}${p}</loc><lastmod>${today}</lastmod></url>`).join('')}</urlset>\n`);
 if (CFG.customDomain) writeFileSync(join(OUT, 'CNAME'), `${CFG.customDomain}\n`);

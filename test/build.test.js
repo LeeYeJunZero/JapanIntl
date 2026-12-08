@@ -57,8 +57,8 @@ test('mockup: no inquiry form, notice on every page', () => {
   assert.ok(!existsSync(join(ROOT, 'public/assets/inquiry.js')));
   for (const f of htmls) {
     const s = readFileSync(f, 'utf8');
-    assert.ok(!/data-inquiry|name="phone"|name="name"|\/api\/|<textarea/.test(s), f);
-    assert.ok(s.includes('이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다.'), f);
+    assert.ok(!/data-inquiry|name="phone"|name="name"|\/api\/|<textarea|tel:|sms:|010-?[0-9]{4}-?[0-9]{4}/.test(s), f);
+    assert.ok(s.includes('해당 사이트는 운영하지 않습니다. 해당 사이트는 목업 및 개인 포트폴리오 입니다. 상담 진행은 하지 않으며 수집되는 개인정보는 없습니다.'), f);
   }
 });
 
