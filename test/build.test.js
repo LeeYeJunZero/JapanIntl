@@ -51,40 +51,15 @@ test('admissions and tutoring paths stay accurate', () => {
   assert.ok(html('schools/asij').includes('582.4만 엔'));
   assert.ok(!html('').includes('미국 명문대 진학률 최상'));
   assert.ok(html('match').includes('합격 확률이 아닙니다'));
-  assert.ok(html('contact').includes('data-draft'));
 });
 
-test('inquiry preserves context safely and creates an editable SMS draft', async () => {
-  const {runInNewContext} = await import('node:vm');
-  const fields = Object.fromEntries(['current','school','grade','intake','english','goal','question'].map(name=>[name,{value:'',maxLength:100}]));
-  const draft={value:''}, sms={}, status={}, listeners={};
-  const copy={addEventListener:(_,fn)=>listeners.copy=fn};
-  const form={elements:{namedItem:n=>fields[n]},dataset:{phone:'01022242123'},querySelector:q=>({'[data-draft]':draft,'[data-sms]':sms,'[data-inquiry-status]':status,'[data-copy]':copy}[q]),addEventListener:(event,fn)=>listeners[event]=fn};
-  let copied='';
-  runInNewContext(readFileSync(join(ROOT,'public/assets/inquiry.js'),'utf8'),{document:{querySelector:()=>form},location:{search:'?school=KIST&grade=G8&english='+encodeURIComponent('회화 중심 학습')},navigator:{userAgent:'iPhone',clipboard:{writeText:async text=>{copied=text;}}},URLSearchParams});
-  assert.equal(fields.school.value,'KIST');
-  assert.ok(draft.value.includes('희망 지원 학년: G8'));
-  assert.ok(sms.href.startsWith('sms:01022242123&body='));
-  assert.ok(decodeURIComponent(sms.href).includes('회화 중심 학습'));
-  await listeners.copy();
-  assert.equal(copied,draft.value);
-  fields.school.value='<script>alert(1)</script>';
-  listeners.input();
-  assert.ok(draft.value.includes('<script>')); // Textarea value, never HTML.
-});
-
-test('inquiry submit posts to the consult API', async () => {
-  const {runInNewContext} = await import('node:vm');
-  const fields = Object.fromEntries(['current','school','grade','intake','english','goal','question','name','phone','website','agree'].map(n=>[n,{value:'',maxLength:100}]));
-  Object.assign(fields.name,{value:'홍길동'}); fields.phone.value='010-1234-5678'; fields.agree.checked=true;
-  const status={}, btn={}, listeners={}, sent=[];
-  const form={elements:{namedItem:n=>fields[n]},dataset:{phone:'01022242123'},querySelector:q=>({'[data-draft]':{value:''},'[data-sms]':{},'[data-inquiry-status]':status,'[data-copy]':{addEventListener(){}},'[data-send]':btn}[q]),addEventListener:(e,fn)=>listeners[e]=fn};
-  runInNewContext(readFileSync(join(ROOT,'public/assets/inquiry.js'),'utf8'),{document:{querySelector:()=>form},location:{search:'',pathname:'/contact/'},navigator:{userAgent:''},URLSearchParams,fetch:async(url,o)=>{sent.push([url,JSON.parse(o.body)]);return {ok:true,json:async()=>({ok:true})};}});
-  await listeners.submit({preventDefault(){}});
-  assert.ok(sent[0][0].endsWith('/api/inquiry'));
-  assert.equal(sent[0][1].name,'홍길동');
-  assert.equal(sent[0][1].agree,true);
-  assert.ok(status.textContent.includes('접수'));
+test('mockup: no inquiry form, notice on every page', () => {
+  assert.ok(!existsSync(join(ROOT, 'public/assets/inquiry.js')));
+  for (const f of htmls) {
+    const s = readFileSync(f, 'utf8');
+    assert.ok(!/data-inquiry|name="phone"|name="name"|\/api\/|<textarea/.test(s), f);
+    assert.ok(s.includes('이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다.'), f);
+  }
 });
 
 test('every school has researched details', async () => {

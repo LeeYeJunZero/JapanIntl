@@ -39,14 +39,14 @@ function page(path, { title, desc, body, crumbs = [], jsonld }) {
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="${r}favicon.ico" sizes="48x48"><link rel="icon" href="${r}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${r}apple-touch-icon.png">
 <link rel="stylesheet" href="${r}assets/site.css">${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
-<body><a class="skip" href="#main">본문 바로가기</a>
+<body><div class="mock-banner" role="note">이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다.</div><a class="skip" href="#main">본문 바로가기</a>
 <header class="top"><div class="wrap top-in"><a class="logo" href="${r}"><span class="seal">学</span><span>${BRAND}<small>국제학교 입학 대비 · IB·AP 과외</small></span></a>
 <nav class="nav" aria-label="주 메뉴"><details class="nav-group${schoolNav.some(([h]) => path.startsWith(h)) ? ' is-current' : ''}"><summary>학교 찾기</summary><div class="nav-sub">${schoolNav.map(navLink).join('')}</div></details>${nav.map(navLink).join('')}<a class="nav-cta" href="${r}contact/">과외 상담</a></nav></div></header>
 <main id="main" class="wrap">${crumb}${body}</main>
 <footer class="foot"><div class="wrap"><p><strong>${BRAND}</strong> · 일본 국제학교 ${schools.length}곳 · 커리큘럼 ${curricula.length}종 안내</p>
 <p class="muted">학교 기본 소개는 2026년 11월 조사 기준입니다. KIST·ASIJ에서 재확인한 항목은 상세 상단에 적용 학년도·공식 출처·확인일을 표시했습니다. 최신 모집 요강은 학교 공식 자료를 확인하세요.</p>
 <p><a href="${r}contact/">입학·IB 학습 상담 ${PHONE}</a></p></div></footer>
-${body.includes('data-inquiry') ? `<script src="${r}assets/inquiry.js" defer></script>` : ''}${body.includes('data-filter') ? `<script src="${r}assets/filter.js" defer></script>` : ''}${body.includes('data-match') ? `<script src="${r}assets/match.js" defer></script>` : ''}</body></html>`;
+${body.includes('data-filter') ? `<script src="${r}assets/filter.js" defer></script>` : ''}${body.includes('data-match') ? `<script src="${r}assets/match.js" defer></script>` : ''}</body></html>`;
   pages.push(path);
   const file = join(OUT, path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
@@ -268,26 +268,11 @@ for (const g of guides) {
 page('contact/', { title: '입학 대비 · IB·AP 과외 상담', desc: '일본 국제학교 입학 영어·수학, 학업 영어, IB·AP 과목 과외 상담.', crumbs: [[null, '과외 상담']],
   body: head('과외 상담', '우리 아이에게 필요한 수업을 상담하세요', '입학 전 영어·수학 준비부터 재학 중 IB·AP 과목 학습까지. 학교가 정해지지 않았다면 현재 상황부터 알려 주세요.')
     + `<div class="contact"><a class="btn" href="tel:${PHONE.replace(/-/g, '')}">전화 ${PHONE}</a><a class="btn ghost" href="sms:${PHONE.replace(/-/g, '')}">바로 문자 문의</a></div>
-<form class="inquiry" data-inquiry data-phone="${PHONE.replace(/-/g, '')}"><h2>상담할 내용을 간단히 정리해 보세요</h2><p>이름과 연락처를 남겨 주시면 확인 후 연락드립니다. 나머지는 아는 항목만 적어 주세요.</p>
-<div class="matcher">
-<label>학부모 이름<input name="name" maxlength="40" autocomplete="name" required></label>
-<label>연락처<input name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="010-0000-0000" required></label>
-<label>현재 학년<input name="current" maxlength="50" placeholder="예: 한국 초등학교 5학년"></label>
-<label>희망 학교<input name="school" maxlength="100" placeholder="미정이어도 괜찮습니다"></label>
-<label>희망 지원 학년<input name="grade" maxlength="50" placeholder="예: G6 / 배정 확인 필요"></label>
-<label>입학 희망 시기<input name="intake" maxlength="60" placeholder="예: 2027년 8월"></label>
-<label>영어 학습 경험<select name="english"><option value="">상담하며 확인하고 싶어요</option><option>영어 교과 수업 경험 없음</option><option>회화 중심 학습</option><option>영어 교과 수업 경험 있음</option><option>국제학교 재학 중</option></select></label>
-<label>상담 주제<input name="goal" maxlength="150" placeholder="입학평가 영어·수학 / IB·AP 과목"></label>
-</div><label>어려운 과목·궁금한 점<textarea name="question" rows="3" maxlength="1000" placeholder="예: 영어 수학 문제를 읽고 풀이를 쓰는 것이 어려워요."></textarea></label>
-<label>문의 내용 미리보기<textarea data-draft rows="10" readonly></textarea></label>
-<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-<label class="agree"><span><input type="checkbox" name="agree" required> 상담 연락을 위한 이름·연락처 수집·이용에 동의합니다.</span></label>
-<div class="btns"><button class="btn" type="submit" data-send>상담 신청 보내기</button><a class="btn ghost" data-sms href="sms:${PHONE.replace(/-/g, '')}">이 내용으로 문자 문의</a><button class="btn ghost" type="button" data-copy>문의 내용 복사</button></div><p data-inquiry-status role="status"></p>
-<p class="muted">보낸 내용은 상담 접수용으로만 저장됩니다. 급하시면 ${PHONE}로 전화·문자 주세요. 과외 수업료·가능 과목·수업 방식과 일정은 상담에서 안내합니다.</p></form>
+<section class="prep-panel mock-note"><h2>온라인 상담 신청 기능은 운영하지 않습니다</h2><p>이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다. 이름·연락처 등 개인정보는 수집하지 않습니다.</p></section>
 <section class="prep-panel"><h2>상담은 이렇게 진행합니다</h2><p>현재 학습 경험과 목표 확인 → 영어·수학 또는 과목별 준비 방향 상담 → 수업 가능 여부·방식·비용 안내</p><p class="muted">학교 공식 입학처와 별개의 과외 상담 서비스입니다. 지원 자격·학년 배정·합격 여부는 각 학교가 결정합니다.</p></section>` });
 
 // 404 + sitemap (404 uses absolute base since GitHub Pages serves it at any depth)
-writeFileSync(join(OUT, '404.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지 없음 | ${BRAND}</title><link rel="icon" href="${SITE_URL}favicon.ico" sizes="48x48"><link rel="icon" href="${SITE_URL}favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${SITE_URL}assets/site.css"></head><body><main class="wrap">${head('404', '페이지를 찾을 수 없습니다', null)}<p><a class="btn" href="${SITE_URL}">홈으로</a> <a class="btn ghost" href="${SITE_URL}schools/">학교 전체 보기</a></p></main></body></html>`);
+writeFileSync(join(OUT, '404.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지 없음 | ${BRAND}</title><link rel="icon" href="${SITE_URL}favicon.ico" sizes="48x48"><link rel="icon" href="${SITE_URL}favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${SITE_URL}assets/site.css"></head><body><div class="mock-banner" role="note">이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다.</div><main class="wrap">${head('404', '페이지를 찾을 수 없습니다', null)}<p><a class="btn" href="${SITE_URL}">홈으로</a> <a class="btn ghost" href="${SITE_URL}schools/">학교 전체 보기</a></p></main></body></html>`);
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${SITE_URL}${p}</loc><lastmod>${today}</lastmod></url>`).join('')}</urlset>\n`);
 if (CFG.customDomain) writeFileSync(join(OUT, 'CNAME'), `${CFG.customDomain}\n`);
